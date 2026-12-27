@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+- Casts de data, data e hora e hora no formato brasileiro, HTML limpo e segredo cifrado.
+- Limpeza de HTML com conferência de CSS, vídeos incorporados e endereços de imagem.
+- Busca por palavras sem acento e ano e mês em cada banco.
+- Textos: celular, e-mail mascarado, nome no e-mail, preposição e célula de planilha.
+- Regra de link seguro.
+- Estados, municípios com localização e cidades próximas no navegador.
+- Feriados nacionais.

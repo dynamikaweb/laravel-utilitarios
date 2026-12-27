@@ -1,0 +1,36 @@
+{
+    "name": "dynamikasolucoesweb/laravel-utilitarios",
+    "description": "Utilitários brasileiros para sistemas Laravel: datas, limpeza de HTML, busca sem acento, textos, municípios e feriados.",
+    "keywords": ["laravel", "brasil", "municipios", "feriados", "html", "busca", "dynamika"],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Dynamika Soluções Web"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.0|^13.0",
+        "symfony/html-sanitizer": "^7.4"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DynamikaSolucoesWeb\\Utilitarios\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DynamikaSolucoesWeb\\Utilitarios\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}
