@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- `Banco\ColunaDeBusca`: coluna com o texto já tratado, calculada pelo banco. `buscar($valor)`, sem a lista de colunas, procura nela. A forma antiga continua valendo.
+- `nº`, `1ª` e `m²` são achados na busca do PostgreSQL: a palavra procurada virava `no` e a coluna, `n`.
+
 ## 1.0.1
 
 - Busca por palavras no PostgreSQL: a coluna é tratada uma vez por linha, e não uma vez por palavra. Oito palavras custavam oito vezes mais.

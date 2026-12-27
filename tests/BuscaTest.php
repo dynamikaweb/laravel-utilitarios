@@ -2,6 +2,7 @@
 
 namespace DynamikaSolucoesWeb\Utilitarios\Tests;
 
+use DynamikaSolucoesWeb\Utilitarios\Banco\ColunaDeBusca;
 use DynamikaSolucoesWeb\Utilitarios\Banco\Sql;
 use DynamikaSolucoesWeb\Utilitarios\Tests\Fixtures\Registro;
 use Illuminate\Database\Schema\Blueprint;
@@ -19,6 +20,7 @@ class BuscaTest extends TestCase
             $tabela->string('nome')->nullable();
             $tabela->string('cidade')->nullable();
             $tabela->date('data')->nullable();
+            ColunaDeBusca::criar($tabela, ['nome', 'cidade']);
         });
     }
 
@@ -61,9 +63,39 @@ class BuscaTest extends TestCase
         $consulta = Registro::query()->buscar('a b c', ['nome', 'cidade']);
 
         $this->assertSame(1, substr_count($consulta->toSql(), 'REGEXP_REPLACE'));
-        $this->assertStringContainsString("LOWER(NORMALIZE(CONCAT_WS(' ', nome, cidade), NFD))", $consulta->toSql());
+        $this->assertStringContainsString("LOWER(NORMALIZE(COALESCE(CAST(nome AS TEXT), '') || ' ' || COALESCE(CAST(cidade AS TEXT), ''), NFKD))", $consulta->toSql());
         $this->assertStringContainsString('LIKE ALL (ARRAY[?, ?, ?])', $consulta->toSql());
         $this->assertSame(['%a%', '%b%', '%c%'], $consulta->getBindings());
+    }
+
+    public function test_coluna_de_busca_acompanha_o_registro_e_acha_o_mesmo_que_a_expressao(): void
+    {
+        $registro = Registro::create(['nome' => 'Maria da Silva', 'cidade' => 'Erechim']);
+        Registro::create(['nome' => 'Jose Silva', 'cidade' => null]);
+        $achados = fn (mixed $busca) => Registro::query()->buscar($busca)->orderBy('id')->pluck('nome')->all();
+
+        foreach (['SILVA maria', 'silva erechim', 'José', 'nada', ''] as $busca) {
+            $this->assertSame($this->achados($busca), $achados($busca), $busca);
+        }
+
+        $registro->update(['nome' => 'Ana']);
+        $this->assertSame(['Ana'], $achados('ana erechim'));
+        $this->assertSame([], $achados('maria'));
+    }
+
+    public function test_copia_do_registro_nao_leva_a_coluna_de_busca(): void
+    {
+        $copia = Registro::find(Registro::create(['nome' => 'Ana'])->id)->replicate();
+
+        $this->assertTrue($copia->save());
+        $this->assertSame(2, Registro::query()->buscar('ana')->count());
+    }
+
+    public function test_no_postgresql_a_coluna_de_busca_leva_o_nome_da_tabela(): void
+    {
+        config(['database.default' => 'pgsql']);
+
+        $this->assertStringContainsString('(registros.texto_busca LIKE ALL (ARRAY[?, ?]))', Registro::query()->buscar('a b')->toSql());
     }
 
     #[TestWith(['pgsql', 'EXTRACT(YEAR FROM data)::integer', "TO_CHAR(data, 'MM/YYYY')", "TO_CHAR(data, 'YYYY-MM')"])]

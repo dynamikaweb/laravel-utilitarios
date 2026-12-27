@@ -19,6 +19,7 @@ composer require dynamikasolucoesweb/laravel-utilitarios
 | `Html\LimpadorHtml` | Tira script, formulário e o que não vem do editor de texto |
 | `Html\AtributosSeguros` | Confere CSS, vídeos incorporados e endereços de imagem |
 | `Banco\BuscaTextual` | Trait: `buscar()` por palavras, sem diferenciar acento nem maiúscula |
+| `Banco\ColunaDeBusca` | Coluna `texto_busca`, calculada pelo banco, para a busca não tratar o texto de cada linha |
 | `Banco\Sql` | Ano e mês de uma coluna, em PostgreSQL, MySQL e SQLite |
 | `Texto\Celular`, `FinalDoCelular` | Confere o DDD; mostra só os quatro últimos números |
 | `Texto\EmailMascarado` | `ma*********@exemplo.gov.br`, sozinho ou no meio de um texto |
@@ -64,6 +65,16 @@ A limpeza acontece ao gravar: o texto que já está no banco só muda quando for
 ```php
 Noticia::query()->buscar($request->busca, ['titulo', 'resumo'])->get();
 ```
+
+Em tabela que cresce, guarde o texto já tratado e busque sem a lista de colunas (em 164 mil linhas, de 2,9 s para 0,07 s):
+
+```php
+ColunaDeBusca::criar($table, ['titulo', 'resumo']); // na migration
+
+Noticia::query()->buscar($request->busca)->get();
+```
+
+O banco atualiza a coluna sozinho e não aceita gravação nela: quem copia linhas inteiras precisa deixá-la de fora. O `replicate()` do Laravel já deixa.
 
 Os nomes das colunas entram direto na consulta: nunca use o que veio da requisição. A busca é para PostgreSQL; no SQLite, dos testes, o acento da coluna não é ignorado.
 

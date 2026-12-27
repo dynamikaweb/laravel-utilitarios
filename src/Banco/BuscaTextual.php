@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 trait BuscaTextual
 {
-    public function scopeBuscar(Builder $query, mixed $value, string|array $attributes): Builder
+    public function scopeBuscar(Builder $query, mixed $value, string|array|null $attributes = null): Builder
     {
         $palavras = static::palavrasBusca($value);
 
@@ -15,9 +15,14 @@ trait BuscaTextual
             return $query;
         }
 
-        $expressao = static::expressaoBusca((array) $attributes);
+        $expressao = $attributes === null ? $query->qualifyColumn(ColunaDeBusca::NOME) : static::expressaoBusca((array) $attributes);
 
         return $query->whereRaw('(' . static::contemPalavras($expressao, $palavras) . ')', array_map(fn ($palavra) => "%{$palavra}%", $palavras));
+    }
+
+    public function replicate(?array $except = null): static
+    {
+        return parent::replicate([...($except ?? []), ColunaDeBusca::NOME]);
     }
 
     /** @param  list<string>  $palavras */
@@ -53,8 +58,8 @@ trait BuscaTextual
             return "REPLACE(LOWER(" . implode(" || ' ' || ", array_map(fn ($c) => "COALESCE({$c}, '')", $colunas)) . "), ' ', '')";
         }
 
-        $concat = 'CONCAT_WS(\' \', ' . implode(', ', $colunas) . ')';
+        $concat = implode(" || ' ' || ", array_map(fn ($c) => "COALESCE(CAST({$c} AS TEXT), '')", $colunas));
 
-        return "REGEXP_REPLACE(LOWER(NORMALIZE({$concat}, NFD)), '[^a-z0-9]+', '', 'g')";
+        return "REGEXP_REPLACE(LOWER(NORMALIZE({$concat}, NFKD)), '[^a-z0-9]+', '', 'g')";
     }
 }
