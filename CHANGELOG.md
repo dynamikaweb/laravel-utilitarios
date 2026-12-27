@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Busca por palavras no PostgreSQL: a coluna é tratada uma vez por linha, e não uma vez por palavra. Oito palavras custavam oito vezes mais.
+
 ## 1.0.0
 
 - Casts de data, data e hora e hora no formato brasileiro, HTML limpo e segredo cifrado.

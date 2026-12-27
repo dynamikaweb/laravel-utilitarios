@@ -8,7 +8,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\TestWith;
-use ReflectionClass;
 
 class BuscaTest extends TestCase
 {
@@ -56,13 +55,15 @@ class BuscaTest extends TestCase
         $this->assertCount(8, Registro::palavrasBusca('a b c d e f g h i j'));
     }
 
-    public function test_no_postgresql_o_acento_da_coluna_e_trocado_letra_por_letra(): void
+    public function test_no_postgresql_a_expressao_e_calculada_uma_vez_por_linha(): void
     {
         config(['database.default' => 'pgsql']);
-        $constantes = (new ReflectionClass(Registro::class))->getConstants();
+        $consulta = Registro::query()->buscar('a b c', ['nome', 'cidade']);
 
-        $this->assertSame(mb_strlen($constantes['BUSCA_DE']), strlen($constantes['BUSCA_PARA']));
-        $this->assertStringContainsString("TRANSLATE(LOWER(CONCAT_WS(' ', nome, cidade))", Registro::expressaoBusca(['nome', 'cidade']));
+        $this->assertSame(1, substr_count($consulta->toSql(), 'REGEXP_REPLACE'));
+        $this->assertStringContainsString("LOWER(NORMALIZE(CONCAT_WS(' ', nome, cidade), NFD))", $consulta->toSql());
+        $this->assertStringContainsString('LIKE ALL (ARRAY[?, ?, ?])', $consulta->toSql());
+        $this->assertSame(['%a%', '%b%', '%c%'], $consulta->getBindings());
     }
 
     #[TestWith(['pgsql', 'EXTRACT(YEAR FROM data)::integer', "TO_CHAR(data, 'MM/YYYY')", "TO_CHAR(data, 'YYYY-MM')"])]

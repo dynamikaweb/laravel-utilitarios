@@ -7,9 +7,6 @@ use Illuminate\Support\Str;
 
 trait BuscaTextual
 {
-    private const BUSCA_DE = 'áéíóúàèìòùãõâêîôäëïöüçñÁÉÍÓÚÀÈÌÒÙÃÕÂÊÎÔÄËÏÖÜÇÑ';
-    private const BUSCA_PARA = 'aeiouaeiouaoaeioaeioucnAEIOUAEIOUAOAEIOAEIOUCN';
-
     public function scopeBuscar(Builder $query, mixed $value, string|array $attributes): Builder
     {
         $palavras = static::palavrasBusca($value);
@@ -20,11 +17,17 @@ trait BuscaTextual
 
         $expressao = static::expressaoBusca((array) $attributes);
 
-        return $query->where(function (Builder $q) use ($palavras, $expressao) {
-            foreach ($palavras as $palavra) {
-                $q->whereRaw("{$expressao} LIKE ?", ["%{$palavra}%"]);
-            }
-        });
+        return $query->whereRaw('(' . static::contemPalavras($expressao, $palavras) . ')', array_map(fn ($palavra) => "%{$palavra}%", $palavras));
+    }
+
+    /** @param  list<string>  $palavras */
+    public static function contemPalavras(string $expressao, array $palavras): string
+    {
+        if (Sql::sqlite()) {
+            return implode(' AND ', array_fill(0, count($palavras), "{$expressao} LIKE ?"));
+        }
+
+        return "{$expressao} LIKE ALL (ARRAY[" . implode(', ', array_fill(0, count($palavras), '?')) . '])';
     }
 
     /** @return list<string> */
@@ -52,6 +55,6 @@ trait BuscaTextual
 
         $concat = 'CONCAT_WS(\' \', ' . implode(', ', $colunas) . ')';
 
-        return "REGEXP_REPLACE(TRANSLATE(LOWER({$concat}), '" . self::BUSCA_DE . "', '" . self::BUSCA_PARA . "'), '[^a-z0-9]+', '', 'g')";
+        return "REGEXP_REPLACE(LOWER(NORMALIZE({$concat}, NFD)), '[^a-z0-9]+', '', 'g')";
     }
 }
