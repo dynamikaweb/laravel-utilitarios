@@ -30,6 +30,8 @@ composer require dynamikasolucoesweb/laravel-utilitarios
 | `Localidades\UnidadeFederativa` | Os 27 estados |
 | `Localidades\Municipios` | Municípios de um estado e o nome oficial do que foi digitado |
 | `Calendario\FeriadosNacionais` | Feriados nacionais do ano, inclusive a Sexta-feira Santa |
+| `Lgpd\DocumentosPessoais` | Acha CPF e RG em texto ou HTML (`noTexto`, `noHtml`) e mascara (`mascararTexto`, `mascararHtml`) |
+| `Lgpd\DadosSensiveis` | Acha dado de saúde, de criança ou adolescente e endereço de pessoa (`noTexto`, `noHtml`); é um aviso para alguém conferir, não uma garantia |
 
 ## Datas
 

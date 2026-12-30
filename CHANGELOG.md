@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- `Lgpd\DocumentosPessoais`: acha e mascara CPF e RG em texto e em HTML, inclusive pela coluna da tabela.
+- `Lgpd\DadosSensiveis`: acha dado de saúde, de criança ou adolescente e endereço de pessoa, para avisar antes de publicar.
+
 ## 1.1.0
 
 - `Banco\ColunaDeBusca`: coluna com o texto já tratado, calculada pelo banco. `buscar($valor)`, sem a lista de colunas, procura nela. A forma antiga continua valendo.
